@@ -1,0 +1,51 @@
+# Terraform
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfplan.json
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+.terraformrc
+terraform.rc
+# Never commit variable files: they can hold tenant/subscription identifiers
+*.tfvars
+*.tfvars.json
+!example.tfvars
+
+# Node / frontend
+node_modules/
+dist/
+.vite/
+*.local
+.env
+.env.*
+!.env.example
+
+# Python / Lambda build output
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.venv/
+build/
+/dist/
+*.zip
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Backend configuration written by scripts/init.sh. It holds the state bucket
+# name, which embeds the AWS account id, so it stays out of a public repo.
+backend.hcl
+
+# Terraform's zipped Lambda artifacts
+**/.build/

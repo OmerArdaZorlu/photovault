@@ -1,0 +1,170 @@
+<mxfile host="app.diagrams.net" type="device">
+  <diagram name="Genel Bakis" id="photovault-arch">
+    <mxGraphModel dx="1600" dy="1100" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1654" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="title" value="PhotoVault — Multi-Cloud Mimari" style="text;html=1;align=center;verticalAlign=middle;fontSize=26;fontStyle=1;fontColor=#232F3E;" vertex="1" parent="1">
+          <mxGeometry x="560" y="12" width="540" height="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="browser" value="TARAYICI" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fafafa;strokeColor=#666666;verticalAlign=top;fontStyle=1;fontSize=14;align=center;spacingTop=8;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="600" y="70" width="450" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="spa" value="&lt;b&gt;React SPA&lt;/b&gt;&lt;br&gt;MSAL.js (giriş) + gtag (analytics)&lt;br&gt;&lt;i&gt;uygulama burada çalışır&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eeeeee;strokeColor=#666666;fontSize=11;verticalAlign=middle;" vertex="1" parent="browser">
+          <mxGeometry x="30" y="38" width="390" height="76" as="geometry" />
+        </mxCell>
+
+        <mxCell id="azure" value="MICROSOFT AZURE   ·   West US 2" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#eaf3fb;strokeColor=#0078D4;strokeWidth=3;verticalAlign=top;fontStyle=1;fontSize=15;align=center;spacingTop=10;" vertex="1" parent="1">
+          <mxGeometry x="70" y="290" width="430" height="410" as="geometry" />
+        </mxCell>
+
+        <mxCell id="c_entra" value="&lt;b&gt;Entra ID&lt;/b&gt;&lt;br&gt;uygulama kaydı&lt;br&gt;&lt;i&gt;kimlik doğrulama&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#0078D4;align=left;spacingLeft=84;verticalAlign=middle;fontSize=11;" vertex="1" parent="azure">
+          <mxGeometry x="25" y="50" width="380" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="i_entra" value="" style="image;aspect=fixed;html=1;image=img/lib/azure2/identity/Azure_Active_Directory.svg;" vertex="1" parent="c_entra">
+          <mxGeometry x="14" y="15" width="60" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="c_swa" value="&lt;b&gt;Static Web Apps&lt;/b&gt; (Free)&lt;br&gt;html + css + js&lt;br&gt;&lt;i&gt;sunucuda kod çalışmaz&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#0078D4;align=left;spacingLeft=84;verticalAlign=middle;fontSize=11;" vertex="1" parent="azure">
+          <mxGeometry x="25" y="160" width="380" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="i_swa" value="" style="image;aspect=fixed;html=1;image=img/lib/azure2/preview/Static_Apps.svg;" vertex="1" parent="c_swa">
+          <mxGeometry x="14" y="15" width="60" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="c_kv" value="&lt;b&gt;Key Vault&lt;/b&gt;&lt;br&gt;SWA deploy anahtarı" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#0078D4;align=left;spacingLeft=84;verticalAlign=middle;fontSize=11;" vertex="1" parent="azure">
+          <mxGeometry x="25" y="270" width="380" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="i_kv" value="" style="image;aspect=fixed;html=1;image=img/lib/azure2/security/Key_Vaults.svg;" vertex="1" parent="c_kv">
+          <mxGeometry x="14" y="15" width="60" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="aws" value="AMAZON WEB SERVICES   ·   eu-central-1 (Frankfurt)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff6ec;strokeColor=#ED7100;strokeWidth=3;verticalAlign=top;fontStyle=1;fontSize=15;align=center;spacingTop=10;" vertex="1" parent="1">
+          <mxGeometry x="1100" y="250" width="480" height="620" as="geometry" />
+        </mxCell>
+
+        <mxCell id="c_apigw" value="&lt;b&gt;API Gateway&lt;/b&gt; (HTTP API)&lt;br&gt;JWT Authorizer&lt;br&gt;&lt;i&gt;token geçersizse Lambda hiç çağrılmaz&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#8C4FFF;align=left;spacingLeft=84;verticalAlign=middle;fontSize=11;" vertex="1" parent="aws">
+          <mxGeometry x="25" y="50" width="430" height="85" as="geometry" />
+        </mxCell>
+        <mxCell id="i_apigw" value="" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#8C4FFF;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=10;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.api_gateway;" vertex="1" parent="c_apigw">
+          <mxGeometry x="14" y="13" width="58" height="58" as="geometry" />
+        </mxCell>
+
+        <mxCell id="c_lapi" value="&lt;b&gt;Lambda: api&lt;/b&gt;&lt;br&gt;python3.12 · arm64 · 256 MB&lt;br&gt;&lt;i&gt;HTTP ile tetiklenir&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#ED7100;align=left;spacingLeft=84;verticalAlign=middle;fontSize=11;" vertex="1" parent="aws">
+          <mxGeometry x="25" y="150" width="430" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="i_lapi" value="" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#ED7100;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=10;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.lambda;" vertex="1" parent="c_lapi">
+          <mxGeometry x="14" y="11" width="58" height="58" as="geometry" />
+        </mxCell>
+
+        <mxCell id="c_ddb" value="&lt;b&gt;DynamoDB&lt;/b&gt;&lt;br&gt;userId + photoId&lt;br&gt;TTL 30 gün" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#C925D1;align=left;spacingLeft=74;verticalAlign=middle;fontSize=10;" vertex="1" parent="aws">
+          <mxGeometry x="25" y="245" width="210" height="85" as="geometry" />
+        </mxCell>
+        <mxCell id="i_ddb" value="" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#C925D1;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=10;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.dynamodb;" vertex="1" parent="c_ddb">
+          <mxGeometry x="10" y="14" width="56" height="56" as="geometry" />
+        </mxCell>
+
+        <mxCell id="c_ssm" value="&lt;b&gt;Parameter Store&lt;/b&gt;&lt;br&gt;paylaşım linki&lt;br&gt;imza anahtarı" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#E7157B;align=left;spacingLeft=74;verticalAlign=middle;fontSize=10;" vertex="1" parent="aws">
+          <mxGeometry x="245" y="245" width="210" height="85" as="geometry" />
+        </mxCell>
+        <mxCell id="i_ssm" value="" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#E7157B;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=10;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.systems_manager;" vertex="1" parent="c_ssm">
+          <mxGeometry x="10" y="14" width="56" height="56" as="geometry" />
+        </mxCell>
+
+        <mxCell id="c_s3" value="&lt;b&gt;S3 — PRIVATE kova&lt;/b&gt;&lt;br&gt;originals/   +   thumbs/&lt;br&gt;&lt;i&gt;herkese kapalı, imzalı URL ile erişilir&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#7AA116;align=left;spacingLeft=84;verticalAlign=middle;fontSize=11;" vertex="1" parent="aws">
+          <mxGeometry x="25" y="345" width="430" height="85" as="geometry" />
+        </mxCell>
+        <mxCell id="i_s3" value="" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#7AA116;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=10;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.s3;" vertex="1" parent="c_s3">
+          <mxGeometry x="14" y="13" width="58" height="58" as="geometry" />
+        </mxCell>
+
+        <mxCell id="c_lthumb" value="&lt;b&gt;Lambda: thumbnailer&lt;/b&gt;&lt;br&gt;1024 MB · Pillow&lt;br&gt;&lt;b&gt;&lt;font color=&quot;#d6336c&quot;&gt;OLAY ile tetiklenir — HTTP değil&lt;/font&gt;&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff0f4;strokeColor=#d6336c;strokeWidth=3;align=left;spacingLeft=84;verticalAlign=middle;fontSize=11;" vertex="1" parent="aws">
+          <mxGeometry x="25" y="445" width="430" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="i_lthumb" value="" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#ED7100;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=10;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.lambda;" vertex="1" parent="c_lthumb">
+          <mxGeometry x="14" y="16" width="58" height="58" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ga4" value="&lt;b&gt;Google Analytics 4&lt;/b&gt;&lt;br&gt;özel olay: upload_photo" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e8f5e9;strokeColor=#2f855a;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="700" y="950" width="270" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="gha" value="&lt;b&gt;GitHub Actions&lt;/b&gt;&lt;br&gt;PR → terraform plan (salt okunur)&lt;br&gt;main → terraform apply&lt;br&gt;&lt;i&gt;OIDC — saklanan anahtar YOK&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ede7f6;strokeColor=#5e35b1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="150" y="940" width="340" height="95" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e1" value="① sayfayı sunar" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=11;strokeColor=#0078D4;strokeWidth=2;exitX=0.5;exitY=0;exitDx=0;exitDy=0;" edge="1" parent="1" source="c_swa" target="browser">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" value="② giriş yap" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=11;strokeColor=#0078D4;strokeWidth=2;" edge="1" parent="1" source="browser" target="c_entra">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"><mxPoint x="545" y="135" /><mxPoint x="545" y="385" /></Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e3" value="③ Bearer token ile istek" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=11;strokeColor=#8C4FFF;strokeWidth=2;" edge="1" parent="1" source="browser" target="c_apigw">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"><mxPoint x="1075" y="135" /><mxPoint x="1075" y="342" /></Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e4" value="④ İKİ BULUT BURADA KONUŞUYOR&#10;Microsoft'un imza anahtarlarını çeker,&#10;her istekte token'ı doğrular" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;dashed=1;fontSize=12;fontStyle=1;strokeColor=#2f855a;strokeWidth=4;fontColor=#2f855a;" edge="1" parent="1" source="c_apigw" target="c_entra">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"><mxPoint x="1085" y="240" /><mxPoint x="520" y="240" /></Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e5" value="⑤" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=11;strokeColor=#ED7100;strokeWidth=2;" edge="1" parent="1" source="c_apigw" target="c_lapi">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e6" value="⑥ kayıt" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=11;strokeColor=#C925D1;strokeWidth=2;" edge="1" parent="1" source="c_lapi" target="c_ddb">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e7" value="⑦ imza anahtarı" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;dashed=1;fontSize=11;strokeColor=#E7157B;strokeWidth=2;" edge="1" parent="1" source="c_lapi" target="c_ssm">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e8" value="⑧ dosyayı DOĞRUDAN yükler&#10;(API'den geçmez)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=12;fontStyle=1;strokeColor=#d6336c;strokeWidth=4;fontColor=#d6336c;" edge="1" parent="1" source="browser" target="c_s3">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"><mxPoint x="1060" y="180" /><mxPoint x="1060" y="638" /></Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e9" value="⑨ ObjectCreated OLAYI&#10;S3 fonksiyonu kendi çağırır" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=12;fontStyle=1;strokeColor=#d6336c;strokeWidth=4;fontColor=#d6336c;" edge="1" parent="1" source="c_s3" target="c_lthumb">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e10" value="⑩ küçük resim" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=11;strokeColor=#7AA116;strokeWidth=2;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="c_lthumb" target="c_s3">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"><mxPoint x="1610" y="740" /><mxPoint x="1610" y="638" /></Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e11" value="⑪ READY" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=11;strokeColor=#C925D1;strokeWidth=2;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="c_lthumb" target="c_ddb">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"><mxPoint x="1085" y="740" /><mxPoint x="1085" y="538" /></Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e12" value="⑫ upload_photo" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=11;strokeColor=#2f855a;strokeWidth=2;" edge="1" parent="1" source="browser" target="ga4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e13" value="⑬ apply (OIDC)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=11;strokeColor=#5e35b1;strokeWidth=2;dashed=1;" edge="1" parent="1" source="gha" target="azure">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e14" value="⑭ apply (OIDC)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=11;strokeColor=#5e35b1;strokeWidth=2;dashed=1;" edge="1" parent="1" source="gha" target="aws">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"><mxPoint x="320" y="1105" /><mxPoint x="1340" y="1105" /></Array>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="legend" value="AÇIKLAMA" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#999999;verticalAlign=top;fontStyle=1;fontSize=13;align=center;spacingTop=6;" vertex="1" parent="1">
+          <mxGeometry x="70" y="730" width="430" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="lg1" value="━━━ Kalın pembe (⑧⑨): olay zinciri — ödevin&#10;&#9;&quot;HTTP olmayan tetikleyici&quot; maddesinin kanıtı" style="text;html=1;align=left;verticalAlign=middle;fontSize=11;fontColor=#d6336c;" vertex="1" parent="legend">
+          <mxGeometry x="14" y="28" width="400" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="lg2" value="┅┅┅ Kalın yeşil (④): iki bulutun konuştuğu nokta —&#10;&#9;çoklu bulut maddesinin kanıtı" style="text;html=1;align=left;verticalAlign=middle;fontSize=11;fontColor=#2f855a;" vertex="1" parent="legend">
+          <mxGeometry x="14" y="64" width="400" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="lg3" value="┅┅┅ Mor (⑬⑭): CI/CD — saklanan anahtar yok" style="text;html=1;align=left;verticalAlign=middle;fontSize=11;fontColor=#5e35b1;" vertex="1" parent="legend">
+          <mxGeometry x="14" y="100" width="400" height="20" as="geometry" />
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

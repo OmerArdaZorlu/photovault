@@ -1,0 +1,264 @@
+name: Deploy
+
+# Runs on merges to main. The order of the jobs is the dependency order between
+# the two clouds and is not arbitrary:
+#
+#   azure  - creates the identity and the hosting, and publishes the tenant,
+#            client id and front-end URL as outputs.
+#   aws    - reads those out of the Azure stack's state and configures the JWT
+#            authorizer and the CORS origin from them.
+#   web    - builds the front end with the API URL that AWS just produced, and
+#            publishes it to the Static Web App using a token read from Key
+#            Vault at deploy time.
+#
+# Trying to run them in any other order produces a plan that cannot resolve.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+# cancel-in-progress is deliberately false. Cancelling a run halfway through
+# terraform apply leaves a lock behind and, worse, state that does not describe
+# reality.
+concurrency:
+  group: deploy-main
+  cancel-in-progress: false
+
+env:
+  TF_IN_AUTOMATION: "true"
+  TF_INPUT: "false"
+  ARM_USE_OIDC: "true"
+  ARM_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
+  ARM_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+  ARM_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+jobs:
+  azure:
+    name: Apply the Azure stack
+    runs-on: ubuntu-latest
+    environment: production
+
+    outputs:
+      resource_group: ${{ steps.out.outputs.resource_group }}
+      static_web_app: ${{ steps.out.outputs.static_web_app }}
+      key_vault: ${{ steps.out.outputs.key_vault }}
+      token_secret: ${{ steps.out.outputs.token_secret }}
+      frontend_url: ${{ steps.out.outputs.frontend_url }}
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: "1.17.1"
+          terraform_wrapper: false
+
+      - name: Assume the AWS deploy role
+        # Only to reach the state bucket. This stack creates nothing on AWS.
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - name: Initialise
+        working-directory: infra/azure
+        run: terraform init -backend-config="bucket=${{ vars.TF_STATE_BUCKET }}"
+
+      - name: Apply
+        working-directory: infra/azure
+        run: |
+          terraform apply -auto-approve \
+            -var="subscription_id=${{ vars.AZURE_SUBSCRIPTION_ID }}" \
+            -var="github_owner=${{ github.repository_owner }}" \
+            -var="github_repo=${{ github.event.repository.name }}" \
+            -var="alert_email=${{ vars.ALERT_EMAIL }}"
+
+      - name: Collect outputs
+        id: out
+        working-directory: infra/azure
+        run: |
+          {
+            echo "resource_group=$(terraform output -raw resource_group_name)"
+            echo "static_web_app=$(terraform output -raw static_web_app_name)"
+            echo "key_vault=$(terraform output -raw key_vault_name)"
+            echo "token_secret=$(terraform output -raw swa_token_secret_name)"
+            echo "frontend_url=$(terraform output -raw frontend_url)"
+          } >> "$GITHUB_OUTPUT"
+
+  aws:
+    name: Apply the AWS stack
+    runs-on: ubuntu-latest
+    environment: production
+    needs: azure
+
+    outputs:
+      api_base_url: ${{ steps.out.outputs.api_base_url }}
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Build the Lambda package
+        run: bash scripts/build-lambda.sh
+
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: "1.17.1"
+          terraform_wrapper: false
+
+      - name: Assume the AWS deploy role
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - name: Initialise
+        working-directory: infra/aws
+        run: terraform init -backend-config="bucket=${{ vars.TF_STATE_BUCKET }}"
+
+      - name: Apply
+        working-directory: infra/aws
+        run: |
+          terraform apply -auto-approve \
+            -var="github_owner=${{ github.repository_owner }}" \
+            -var="github_repo=${{ github.event.repository.name }}" \
+            -var="alert_email=${{ vars.ALERT_EMAIL }}"
+
+      - name: Collect outputs
+        id: out
+        working-directory: infra/aws
+        run: |
+          echo "api_base_url=$(terraform output -raw api_base_url)" >> "$GITHUB_OUTPUT"
+
+          # The whole front-end configuration comes out of Terraform as one
+          # object, so there is a single place where this contract lives.
+          terraform output -json frontend_env > "${{ runner.temp }}/frontend_env.json"
+
+      - name: Upload the front-end configuration
+        uses: actions/upload-artifact@v7
+        with:
+          name: frontend-env
+          path: ${{ runner.temp }}/frontend_env.json
+          retention-days: 1
+
+  web:
+    name: Build and publish the front end
+    runs-on: ubuntu-latest
+    environment: production
+    needs: [azure, aws]
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: frontend-env
+          path: ${{ runner.temp }}
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Write the build configuration
+        working-directory: frontend
+        run: |
+          # Terraform outputs the values as a JSON object; Vite wants a dotenv
+          # file. jq does the translation so nothing has to be kept in step by
+          # hand.
+          jq -r 'to_entries[] | "\(.key)=\(.value)"' \
+            "${{ runner.temp }}/frontend_env.json" > .env.production
+
+          # The GA4 measurement id is the one value Terraform does not know:
+          # the property is created in the Google Analytics console, not by
+          # this project's infrastructure.
+          echo "VITE_GA4_MEASUREMENT_ID=${{ vars.GA4_MEASUREMENT_ID }}" >> .env.production
+
+          # Printed with the values masked, so a broken deploy can be diagnosed
+          # without publishing anything into the log.
+          echo "Build configuration keys:"
+          cut -d= -f1 .env.production | sed 's/^/  /'
+
+      - name: Install and build
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run build
+
+      - name: Sign in to Azure
+        uses: Azure/login@v3
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Read the deployment token from Key Vault
+        id: swa_token
+        # This is the point of having a vault. The token is fetched with the
+        # workflow's own federated identity, used once, and never stored as a
+        # repository secret that somebody has to rotate by hand.
+        run: |
+          TOKEN="$(az keyvault secret show \
+            --vault-name '${{ needs.azure.outputs.key_vault }}' \
+            --name '${{ needs.azure.outputs.token_secret }}' \
+            --query value -o tsv)"
+
+          # ::add-mask:: tells the runner to redact this value everywhere,
+          # including in the output of any later step that happens to echo it.
+          echo "::add-mask::$TOKEN"
+          echo "token=$TOKEN" >> "$GITHUB_OUTPUT"
+
+      - name: Publish to Static Web Apps
+        uses: Azure/static-web-apps-deploy@v1
+        with:
+          azure_static_web_apps_api_token: ${{ steps.swa_token.outputs.token }}
+          action: upload
+          # Already built above, so the action only uploads. Letting it build
+          # would run its own toolchain with its own Node version.
+          app_location: frontend/dist
+          skip_app_build: true
+          skip_api_build: true
+
+  smoke:
+    name: Smoke test
+    runs-on: ubuntu-latest
+    # azure is listed because the front-end URL comes from its outputs, and a
+    # job can only read the outputs of jobs it declares as needs.
+    needs: [azure, aws, web]
+
+    steps:
+      - name: The API answers
+        run: |
+          URL="${{ needs.aws.outputs.api_base_url }}/health"
+          echo "GET $URL"
+          curl --fail --silent --show-error --max-time 20 "$URL" | tee /dev/stderr
+          echo
+
+      - name: The API rejects an unauthenticated request
+        # Just as important as the health check: it proves the JWT authorizer
+        # is actually in front of the protected routes. A deploy that silently
+        # left a route open would otherwise look like a success.
+        run: |
+          URL="${{ needs.aws.outputs.api_base_url }}/photos"
+          STATUS="$(curl --silent --output /dev/null --write-out '%{http_code}' --max-time 20 "$URL")"
+          echo "GET $URL -> $STATUS"
+
+          if [ "$STATUS" != "401" ]; then
+            echo "Expected 401 from an unauthenticated request, got $STATUS" >&2
+            exit 1
+          fi
+
+      - name: The front end is being served
+        run: |
+          URL="${{ needs.azure.outputs.frontend_url }}"
+          echo "GET $URL"
+          curl --fail --silent --show-error --max-time 20 --output /dev/null "$URL"
+          echo "ok"

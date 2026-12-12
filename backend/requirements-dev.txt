@@ -1,0 +1,6 @@
+# Test-only dependencies. Nothing here is shipped to Lambda: the API function
+# has no dependencies at all, and the thumbnailer's are built separately by
+# scripts/build-lambda.sh for the right platform.
+pytest==9.1.0
+boto3==1.42.6
+Pillow==13.0.0
