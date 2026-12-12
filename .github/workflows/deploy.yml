@@ -40,7 +40,6 @@ jobs:
   azure:
     name: Apply the Azure stack
     runs-on: ubuntu-latest
-    environment: production
 
     outputs:
       resource_group: ${{ steps.out.outputs.resource_group }}
@@ -92,7 +91,6 @@ jobs:
   aws:
     name: Apply the AWS stack
     runs-on: ubuntu-latest
-    environment: production
     needs: azure
 
     outputs:
@@ -151,7 +149,6 @@ jobs:
   web:
     name: Build and publish the front end
     runs-on: ubuntu-latest
-    environment: production
     needs: [azure, aws]
 
     steps:
