@@ -1,6 +1,6 @@
 # PhotoVault — Demo video senaryosu
 
-**Süre hedefi:** ~7 dk · **Anlatım dili:** İngilizce (README ile aynı) · **Canlı site:** https://wonderful-pebble-02d87031e.5.azurestaticapps.net
+**Süre hedefi:** ~7 dk · **Anlatım dili:** İngilizce (README ile aynı) · **Canlı site:** https://blue-moss-0a294791e.4.azurestaticapps.net
 
 > Yönlendirmeler Türkçe, **söyleyeceğin cümleler İngilizce** (`>` ile başlayan satırlar).
 > Kural: bir şeyi **söylerken ekranda o şey görünsün**. Ödevdeki 11 bileşenin her biri

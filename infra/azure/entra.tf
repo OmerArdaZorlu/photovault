@@ -73,8 +73,12 @@ resource "azuread_application" "app" {
   # a laptop apply and a CI apply, so without this every apply by a different
   # identity rewrites the owners list. Pinned to avoid that churn; CI manages
   # the app through Application.ReadWrite.OwnedBy as an existing owner.
+  #
+  # identifier_uris is owned by azuread_application_identifier_uri below. The
+  # provider requires it to be ignored here, otherwise every apply removes the
+  # URI that the other resource added.
   lifecycle {
-    ignore_changes = [owners]
+    ignore_changes = [owners, identifier_uris]
   }
 }
 

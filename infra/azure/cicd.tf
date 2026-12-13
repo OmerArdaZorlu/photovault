@@ -20,11 +20,24 @@ resource "azuread_application" "ci" {
   owners                  = [data.azuread_client_config.current.object_id]
 
   tags = ["terraform", var.project, "ci"]
+
+  # owners resolves to whoever runs terraform: the operator on a laptop, the
+  # CI identity itself in a workflow. CI is not an owner of its own
+  # registration and Application.ReadWrite.OwnedBy cannot change one it does
+  # not own, so letting the list churn makes every CI apply fail with a 403.
+  lifecycle {
+    ignore_changes = [owners]
+  }
 }
 
 resource "azuread_service_principal" "ci" {
   client_id = azuread_application.ci.client_id
   owners    = [data.azuread_client_config.current.object_id]
+
+  # Same reason as the registration above.
+  lifecycle {
+    ignore_changes = [owners]
+  }
 }
 
 # The subject has to match the claim GitHub puts in the OIDC token exactly.

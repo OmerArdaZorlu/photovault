@@ -9,7 +9,7 @@ required component, and it is deliberately not more than that - the interesting
 part of this project is the architecture and the delivery pipeline, not the
 feature list.
 
-- **Live app:** https://wonderful-pebble-02d87031e.5.azurestaticapps.net
+- **Live app:** https://blue-moss-0a294791e.4.azurestaticapps.net
 - **Demo video:** _(unlisted YouTube link goes here)_
 
 ---
