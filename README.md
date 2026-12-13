@@ -1,5 +1,7 @@
 # PhotoVault - a multi-cloud photo gallery
 
+[![Deploy](https://github.com/OmerArdaZorlu/photovault/actions/workflows/deploy.yml/badge.svg?branch=main)](https://github.com/OmerArdaZorlu/photovault/actions/workflows/deploy.yml)
+
 CSE415 Cloud Computing term project.
 
 PhotoVault is a small web app that does one thing end to end across two cloud
