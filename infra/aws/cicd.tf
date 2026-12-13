@@ -202,6 +202,7 @@ data "aws_iam_policy_document" "ci_deploy" {
     actions = [
       "lambda:GetAccountSettings",
       "logs:DescribeLogGroups",
+      "ssm:DescribeParameters",
       "sts:GetCallerIdentity",
       "s3:ListAllMyBuckets",
     ]
