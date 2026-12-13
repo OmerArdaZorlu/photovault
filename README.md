@@ -12,7 +12,7 @@ part of this project is the architecture and the delivery pipeline, not the
 feature list.
 
 - **Live app:** https://blue-moss-0a294791e.4.azurestaticapps.net
-- **Demo video:** _(unlisted YouTube link goes here)_
+- **Demo video:** https://www.youtube.com/watch?v=7SYAgQkoPIY
 
 ---
 
