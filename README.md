@@ -318,12 +318,18 @@ Three figures above are worth checking rather than trusting:
 
 ### What the bill actually said
 
-> **Fill this in before submitting.** Screenshot AWS Cost Explorer (Billing,
-> Cost Explorer, grouped by service, this month) and the Azure Cost analysis
-> blade, and put both images in `docs/`:
->
-> ![AWS actual cost](docs/cost-aws.png)
-> ![Azure actual cost](docs/cost-azure.png)
+Screenshots taken on 2026-12-13, with the stack live and in use:
+
+- **AWS** (Cost Explorer, grouped by service): the net bill is **USD 0.00**.
+  The account is on the AWS free plan, so the small usage charges (S3, Lambda,
+  API Gateway, DynamoDB) are covered by free-plan credits.
+- **Azure** (Cost analysis, `photovault-rg`, Services view): December 2026
+  total **< USD 0.01**. The only line is **Key Vault**, exactly as predicted
+  above. Static Web Apps (Free) and Entra ID cost nothing.
+
+![AWS actual cost](docs/cost-aws.png)
+
+![Azure actual cost](docs/cost-azure.png)
 
 ### Guard rails that are in the code
 
