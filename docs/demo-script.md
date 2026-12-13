@@ -10,17 +10,15 @@
 
 ## 0 · Kayıttan ÖNCE yapılacaklar
 
-**A. CI'ı yeşile çevir ve siteyi aç.** Şu an GitHub Actions'taki deploy run'larının hepsi
-kırmızı: Azure apply adımı, Key Vault rol atamalarında 403 alıyor. Site de kapalı (404).
-Çözüm `HANDOFF.md` → "Suggested next step for CI" bölümünde: `photovault-ci`'a rol atama
-yetkisi verilecek, Azure lokalde deploy SP ile apply edilecek, sonra push yapılacak.
-**Başarılı bir deploy run'ı siteyi de otomatik olarak açar** (AWS CORS + front end yayını).
+**A. CI/CD hazır — yapacak bir şey yok.** Hem PR kontrolleri hem main'e merge sonrası deploy
+yeşil. Videoda göstereceğin örnekler:
+- **PR #1** (`docs/ci-badges`): https://github.com/OmerArdaZorlu/photovault/pull/1 →
+  "Application checks", "Terraform plan (aws)" ve "Terraform plan (azure)" yeşil, plan yorumları PR'ın altında.
+- **Merge sonrası Deploy run'ı:** https://github.com/OmerArdaZorlu/photovault/actions/runs/49113473076 →
+  Azure → AWS → Web → Smoke, dördü de yeşil.
 
-**B. Videoda göstermek için bir Pull Request aç.** Ödev "PR'da kontrol + terraform plan"
-istiyor; bunu ekranda göstermenin tek yolu gerçek bir PR:
-`git checkout -b demo-pr` → README'de küçük bir değişiklik → push → PR aç.
-"Pull request checks" yeşil bitsin ve **terraform plan yorumu** PR'a düşsün. Sonra merge et,
-"Deploy" run'ı da yeşil bitsin. İkisini de kayıttan önce yap; videoda sadece sonucu göster.
+**B. (İsteğe bağlı)** Videoda canlı bir PR açmak istersen: `git checkout -b demo-pr` → küçük bir
+README değişikliği → push → PR aç. Kontrollerin bitmesi ~2 dk sürer, kayıttan önce yap.
 
 **C. Yeni adreste** giriş → yükleme → thumbnail akışını bir kez dene.
 
@@ -39,8 +37,8 @@ istiyor; bunu ekranda göstermenin tek yolu gerçek bir PR:
 | 9 | Azure Portal | Key Vault → **Secrets** (`swa-deployment-token` listede, değerini açma) |
 | 10 | Azure Portal | Entra ID → **App registrations** → PhotoVault uygulaması |
 | 11 | GitHub repo | README'deki mimari diyagram (bölüm 2) |
-| 12 | GitHub | B adımındaki **PR sayfası** (yeşil check'ler + plan yorumu görünür) |
-| 13 | GitHub | **Actions** → merge sonrası yeşil **Deploy** run'ı (4 job: azure → aws → web → smoke) |
+| 12 | GitHub | **PR #1** sayfası (yeşil check'ler + terraform plan yorumları görünür) |
+| 13 | GitHub | **Actions** → run 49113473076, merge sonrası yeşil **Deploy** (4 job: azure → aws → web → smoke) |
 
 **E. VS Code'da bu dosyalar sekmede açık olsun:**
 
