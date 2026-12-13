@@ -30,9 +30,14 @@ resource "azuread_service_principal" "ci" {
 # The subject has to match the claim GitHub puts in the OIDC token exactly.
 # One credential per trusted trigger: merges to main, and pull requests.
 locals {
+  # GitHub embeds immutable numeric owner/repo ids in the OIDC sub claim
+  # (repo:OWNER@<ownerid>/REPO@<repoid>:...). Azure federated credentials match
+  # the sub exactly and do not support wildcards, so the ids are pinned here.
+  # These ids are immutable for this owner/repo (owner 183855973, repo
+  # 1494352135), which is the whole point of the format.
   ci_federated_subjects = {
-    main = "repo:${var.github_owner}/${var.github_repo}:ref:refs/heads/main"
-    pr   = "repo:${var.github_owner}/${var.github_repo}:pull_request"
+    main = "repo:${var.github_owner}@183855973/${var.github_repo}@1494352135:ref:refs/heads/main"
+    pr   = "repo:${var.github_owner}@183855973/${var.github_repo}@1494352135:pull_request"
   }
 }
 

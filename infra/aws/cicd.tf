@@ -31,8 +31,12 @@ locals {
     : aws_iam_openid_connect_provider.github[0].arn
   )
 
-  github_sub_main = "repo:${var.github_owner}/${var.github_repo}:ref:refs/heads/main"
-  github_sub_pr   = "repo:${var.github_owner}/${var.github_repo}:pull_request"
+  # GitHub embeds immutable numeric owner/repo ids in the OIDC sub claim
+  # (repo:OWNER@<ownerid>/REPO@<repoid>:...), so the sub is matched with
+  # StringLike and a wildcard for those ids rather than StringEquals. The owner
+  # and repo names are still pinned, so only this repository can assume a role.
+  github_sub_main = "repo:${var.github_owner}@*/${var.github_repo}@*:ref:refs/heads/main"
+  github_sub_pr   = "repo:${var.github_owner}@*/${var.github_repo}@*:pull_request"
 
   # Resource patterns used to scope the deploy policy. Everything this project
   # creates is named with the project prefix, which is what makes scoping by
@@ -66,7 +70,7 @@ data "aws_iam_policy_document" "github_assume_role" {
 
     # This is the line that ties the role to one repository and one trigger.
     condition {
-      test     = "StringEquals"
+      test     = "StringLike"
       variable = "token.actions.githubusercontent.com:sub"
       values   = [each.value]
     }
