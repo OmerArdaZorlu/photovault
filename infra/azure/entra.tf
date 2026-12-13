@@ -68,6 +68,14 @@ resource "azuread_application" "app" {
   }
 
   tags = ["terraform", var.project]
+
+  # owners resolves to whoever runs terraform plus CI. That set differs between
+  # a laptop apply and a CI apply, so without this every apply by a different
+  # identity rewrites the owners list. Pinned to avoid that churn; CI manages
+  # the app through Application.ReadWrite.OwnedBy as an existing owner.
+  lifecycle {
+    ignore_changes = [owners]
+  }
 }
 
 # The identifier URI has to reference the application's own client id, which
@@ -84,6 +92,12 @@ resource "azuread_application_identifier_uri" "app" {
 resource "azuread_service_principal" "app" {
   client_id = azuread_application.app.client_id
   owners    = [data.azuread_client_config.current.object_id]
+
+  # Same reason as the application's owners: the running identity varies
+  # between laptop and CI, and a different identity should not churn this.
+  lifecycle {
+    ignore_changes = [owners]
+  }
 }
 
 # Well-known first-party application ids (Microsoft Graph and friends), so the

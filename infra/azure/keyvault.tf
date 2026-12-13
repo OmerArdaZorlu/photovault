@@ -39,6 +39,16 @@ resource "azurerm_role_assignment" "operator_secrets" {
   scope                = azurerm_key_vault.kv.id
   role_definition_name = "Key Vault Secrets Officer"
   principal_id         = data.azurerm_client_config.current.object_id
+
+  # The principal is whoever runs terraform, which differs between a laptop
+  # apply and a CI apply. Without this, every apply by a different identity
+  # tries to delete and recreate this assignment - and the CI identity is only
+  # Contributor, which cannot manage role assignments, so the apply 403s. CI
+  # already has its own Key Vault access (ci_secrets), so leaving this pinned to
+  # whoever first created it is harmless.
+  lifecycle {
+    ignore_changes = [principal_id]
+  }
 }
 
 # Role assignments take a few seconds to become effective. Without this wait
