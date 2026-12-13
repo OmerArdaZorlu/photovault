@@ -393,11 +393,10 @@ Points that a reviewer is likely to ask about, and the answers:
 
 ## 9. Who did what
 
-> This is a single-person project. Fill in your student number before submitting.
 
 | Member | Student number | Contribution |
 | --- | --- | --- |
-| Ömer Arda Zorlu | _number_ | The entire project: `infra/aws` and `infra/azure`, both Lambda functions and the test suite, the React front end with MSAL and GA4, the CI/CD workflows, and this README |
+| Ömer Arda Zorlu | 20240808047 | The entire project: `infra/aws` and `infra/azure`, both Lambda functions and the test suite, the React front end with MSAL and GA4, the CI/CD workflows, and this README |
 
 ## 10. What I would improve
 
