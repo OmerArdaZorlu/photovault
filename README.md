@@ -9,7 +9,7 @@ required component, and it is deliberately not more than that - the interesting
 part of this project is the architecture and the delivery pipeline, not the
 feature list.
 
-- **Live app:** https://yellow-hill-0b1b9951e.5.azurestaticapps.net
+- **Live app:** https://wonderful-pebble-02d87031e.5.azurestaticapps.net
 - **Demo video:** _(unlisted YouTube link goes here)_
 
 ---
@@ -349,6 +349,7 @@ The brief asks for this list, and keeping it short was a design goal.
 | GitHub repository variables | Same reason. They are also all non-secret, so there is nothing gained by automating them. |
 | The GA4 property and data stream | There is no Terraform resource that provisions a GA4 property and returns a usable measurement id. |
 | Admin consent for the Microsoft Graph permissions | Terraform creates the app role assignment, but a tenant administrator has to approve it. If you cannot, set `grant_entra_management_to_ci = false` and apply the Azure stack locally. |
+| A service principal for local Azure applies (`photovault-deploy`), with Owner on the subscription | Azure enforces MFA for every resource-management write, and a personal Microsoft account that is a guest in its own tenant never gets an MFA claim into an `az login` token, so local `terraform apply` on the Azure stack is rejected. A service principal is exempt from user MFA. It has to exist before Terraform can run as it, so it was created once from the Azure portal Cloud Shell. CI does not use it; CI has its own OIDC identity, which *is* in Terraform. |
 | AWS Free Tier usage alerts (optional) | A billing-preferences setting with no API or Terraform resource. The USD 5 budget, which *is* in Terraform, covers the same ground. |
 
 Everything else - every bucket, table, function, route, role, policy, app

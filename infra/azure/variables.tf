@@ -5,9 +5,16 @@ variable "project" {
 }
 
 variable "location" {
-  description = "Azure region. Static Web Apps Free is available in a limited set of regions; westeurope is one of them."
+  description = <<-DESC
+    Azure region. Static Web Apps only exists in Central US, East US 2, West US 2,
+    West Europe and East Asia, and West Europe is closed to new subscriptions.
+
+    The default is what CI uses, so it must match the region the resources were
+    created in: a different value forces the resource group, Key Vault and
+    Static Web App to be replaced (and the front-end URL to change).
+  DESC
   type        = string
-  default     = "westeurope"
+  default     = "westus2"
 }
 
 variable "subscription_id" {
